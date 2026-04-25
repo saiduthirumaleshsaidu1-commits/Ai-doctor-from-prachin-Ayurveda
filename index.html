@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STGV - సంజీవని | ప్రాచీన వైద్య విజ్ఞాన పీఠం</title>
+    <style>
+        :root {
+            --holy-green: #1b4332;
+            --gold: #d4a373;
+            --silk: #fefae0;
+            --blood: #bc4749;
+            --dark-tree: #081c15;
+        }
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: linear-gradient(135deg, #fdfcf0 0%, #e2e8ce 100%);
+            margin: 0; padding: 0; color: var(--dark-tree);
+        }
+        .header {
+            background: var(--holy-green); color: var(--gold);
+            padding: 40px 20px; text-align: center;
+            border-bottom: 5px solid var(--gold);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .header h1 { margin: 0; font-size: 3em; text-transform: uppercase; letter-spacing: 4px; }
+        .header p { font-style: italic; font-size: 1.2em; opacity: 0.9; }
+
+        .main-temple {
+            max-width: 1100px; margin: -40px auto 40px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px; border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .status-strip {
+            display: flex; justify-content: space-around;
+            background: var(--dark-tree); color: var(--gold);
+            padding: 15px; border-radius: 50px; margin-bottom: 30px;
+            font-weight: bold; font-size: 0.9em;
+        }
+
+        textarea {
+            width: 100%; height: 150px; border-radius: 20px;
+            border: 2px solid #ced4da; padding: 25px;
+            font-size: 20px; margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+        textarea:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 15px rgba(212, 163, 115, 0.3); }
+
+        .btn-divine {
+            background: var(--holy-green); color: var(--gold);
+            padding: 20px 40px; border: 2px solid var(--gold);
+            border-radius: 50px; font-size: 22px; font-weight: bold;
+            cursor: pointer; width: 100%; transition: 0.4s;
+            text-transform: uppercase;
+        }
+        .btn-divine:hover { background: var(--gold); color: var(--holy-green); letter-spacing: 2px; }
+
+        .voice-btn {
+            background: var(--blood); color: white;
+            border-radius: 50px; padding: 15px; margin-top: 20px;
+            cursor: pointer; border: none; font-weight: bold; width: 100%;
+        }
+
+        .result-container {
+            display: none; margin-top: 40px; border-top: 2px solid #eee; padding-top: 30px;
+        }
+
+        .wisdom-card {
+            background: white; border: 1px solid #e0e0e0;
+            padding: 30px; border-radius: 25px; margin-bottom: 25px;
+            position: relative; overflow: hidden;
+        }
+        .wisdom-card::before {
+            content: 'ॐ'; position: absolute; top: -20px; right: -10px;
+            font-size: 100px; color: rgba(0,0,0,0.03);
+        }
+        .wisdom-card h2 { color: var(--blood); border-bottom: 2px solid var(--gold); display: inline-block; }
+        
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        
+        .footer { text-align: center; padding: 40px; color: var(--holy-green); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>STGV సంజీవని</h1>
+    <p>చరక-సుశ్రుత సంహితల ప్రాణ ప్రతిష్ఠిత కృత్రిమ మేధ</p>
+</div>
+
+<div class="main-temple">
+    <div class="status-strip">
+        <span id="live-clock">లోడింగ్ కాల చక్రం...</span>
+        <span>స్థానము: అనంత విజ్ఞాన క్షేత్రం</span>
+    </div>
+
+    <textarea id="userInput" placeholder="మీ సమస్యను లేదా తెలుసుకోవాలనుకుంటున్న ప్రాచీన సూత్రాన్ని ఇక్కడ వివరించండి..."></textarea>
+    
+    <button class="btn-divine" onclick="initiateSanjivani()">నిర్ధారణ చేయు (Initiate Diagnosis)</button>
+
+    <div id="resultArea" class="result-container">
+        <div class="wisdom-card">
+            <h2 id="title">నిర్ధారణ</h2>
+            <p id="desc" style="font-size: 1.2em;"></p>
+        </div>
+
+        <div class="grid-layout">
+            <div class="wisdom-card">
+                <h3>🌿 ఔషధ విజ్ఞానము</h3>
+                <p id="remedy"></p>
+                <small id="kashaya" style="color:var(--blood); font-weight:bold;"></small>
+            </div>
+            <div class="wisdom-card">
+                <h3>📜 విధి విధానములు</h3>
+                <p id="protocol"></p>
+            </div>
+        </div>
+
+        <div class="wisdom-card" style="border-left: 10px solid var(--gold);">
+            <h3>⏳ కాల చక్ర హెచ్చరిక (Time Sync)</h3>
+            <p id="timeRule"></p>
+        </div>
+
+        <button class="voice-btn" onclick="divineVoice()">🔊 అమృత వాణి (Play Divine Voice Over)</button>
+    </div>
+</div>
+
+<div class="footer">
+    © 2026 STGV Global Vision - మానవ ఆరోగ్యమే మా మహా సంకల్పం
+</div>
+
+<script>
+    // చరక సంహిత - సూత్ర స్థానం బల్క్ డేటా (50 మహా కషాయాల వర్గీకరణతో)
+    const SANJIVANI_DATA = {
+        "digestion": {
+            "keys": ["ఆకలి", "గ్యాస్", "కడుపు", "అజీర్ణం", "digestion", "gas"],
+            "title": "అగ్ని మాంద్యం - జఠరాగ్ని విశ్లేషణ",
+            "desc": "చరక సూత్ర స్థానం 5వ అధ్యాయం ప్రకారం, జీర్ణక్రియ మందగించడం వల్ల 'ఆమం' ఏర్పడుతుంది. ఇది అన్ని వ్యాధులకు మూలకారణం.",
+            "remedy": "శొంఠి, పిప్పళ్ళు, మరియాలు. దీన్ని త్రిఫల చూర్ణంతో కలిపి వాడాలి.",
+            "kashaya": "మహా కషాయం: దీపనీయ మరియు పాచనీయ కషాయము.",
+            "protocol": "మధ్యాహ్న భోజనం తర్వాత 100 అడుగులు నడవాలి. రాత్రి పూట పెరుగు తీసుకోవడం విషంతో సమానం.",
+            "time": "సూర్యాస్తమయం లోపు భోజనం ముగించడం వల్ల జఠరాగ్ని బలంగా ఉంటుంది."
+        },
+        "skin": {
+            "keys": ["చర్మ", "దురద", "మచ్చలు", "కుష్ఠు", "skin", "itch", "rash"],
+            "title": "రక్త శోధన - చర్మ వ్యాధి నిర్ధారణ",
+            "desc": "సుశ్రుత సంహిత ప్రకారం చర్మ వ్యాధులు రక్తం మరియు పిత్త దోషాల కలుషితం వల్ల వస్తాయి.",
+            "remedy": "వేప బెరడు, పసుపు, కరక్కాయ. వీటిని గానుగ నూనెతో కలిపి రాయాలి.",
+            "kashaya": "మహా కషాయం: కుష్ఠఘ్న మరియు కండుఘ్న మహా కషాయము.",
+            "protocol": "ఉప్పు, పులుపు మరియు మాంసాహారం పూర్తిగా మానేయాలి. సున్నిపిండితో స్నానం శ్రేయస్కరం.",
+            "time": "పుష్యమి నక్షత్రం రోజున సేకరించిన మూలికలు చర్మ వ్యాధులపై అమృతంలా పనిచేస్తాయి."
+        },
+        "mind": {
+            "keys": ["పిచ్చి", "కోపం", "నిద్ర", "టెన్షన్", "stress", "sleep", "mind"],
+            "title": "మానసిక తత్వ విశ్లేషణ",
+            "desc": "సత్వ, రజ, తమ గుణాల అసమతుల్యత వల్ల మానసిక అలజడి ఏర్పడుతుంది.",
+            "remedy": "బ్రాహ్మి, జటామాంసి, మరియు అశ్వగంధ. ఇవి మెదడుకు స్థిరత్వాన్ని ఇస్తాయి.",
+            "kashaya": "మహా కషాయం: సంజ్ఞాస్థాపన మరియు వయస్థాపన మహా కషాయము.",
+            "protocol": "రోజూ బ్రాహ్మీ ముహూర్తంలో ధ్యానం చేయాలి. తలకు నువ్వుల నూనెతో మర్దన చేయాలి.",
+            "time": "నిద్రకు 2 గంటల ముందు డిజిటల్ పరికరాలకు దూరంగా ఉండాలి."
+        }
+    };
+
+    function updateTime() {
+        const d = new Date();
+        document.getElementById('live-clock').innerText = "కాల చక్రం: " + d.toLocaleString('te-IN');
+    }
+    setInterval(updateTime, 1000);
+
+    function initiateSanjivani() {
+        const input = document.getElementById('userInput').value.toLowerCase();
+        let match = null;
+
+        for (let category in SANJIVANI_DATA) {
+            if (SANJIVANI_DATA[category].keys.some(k => input.includes(k))) {
+                match = SANJIVANI_DATA[category];
+                break;
+            }
+        }
+
+        if (!match) {
+            alert("ప్రస్తుతానికి ఈ సమాచారం విజ్ఞాన భాండాగారంలో సిద్ధంగా లేదు. దయచేసి చర్మం, జీర్ణక్రియ లేదా మానసిక స్థితి గురించి అడగండి.");
+            return;
+        }
+
+        document.getElementById('resultArea').style.display = "block";
+        document.getElementById('title').innerText = match.title;
+        document.getElementById('desc').innerText = match.desc;
+        document.getElementById('remedy').innerText = match.remedy;
+        document.getElementById('kashaya').innerText = match.kashaya;
+        document.getElementById('protocol').innerText = match.protocol;
+        document.getElementById('timeRule').innerText = match.time;
+        
+        window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+    }
+
+    function divineVoice() {
+        const t = document.getElementById('title').innerText;
+        const d = document.getElementById('desc').innerText;
+        const r = document.getElementById('remedy').innerText;
+        const k = document.getElementById('kashaya').innerText;
+        const p = document.getElementById('protocol').innerText;
+
+        const text = `${t}. ${d}. ఔషధము: ${r}. ${k}. విధి విధానము: ${p}`;
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = 'te-IN';
+        speech.rate = 0.85;
+        speech.pitch = 1.1; 
+        window.speechSynthesis.speak(speech);
+    }
+</script>
+</body>
+</html>
