@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STGV సంజీవని - సంపూర్ణ ఆరోగ్య పీఠం</title>
+    <style>
+        :root { --holy-green: #1b4332; --gold: #d4a373; --blood: #bc4749; --silk: #fefae0; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--silk); margin: 0; padding: 0; }
+        .header { background: var(--holy-green); color: var(--gold); padding: 30px; text-align: center; border-bottom: 5px solid var(--gold); }
+        .container { max-width: 900px; margin: 20px auto; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        .mode-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 25px; }
+        .mode-btn { padding: 12px; border: 2px solid var(--gold); border-radius: 10px; background: white; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .mode-btn.active { background: var(--holy-green); color: var(--gold); }
+
+        #camera-box { text-align: center; background: #f9f9f9; padding: 20px; border-radius: 20px; border: 2px dashed var(--gold); }
+        video { width: 320px; height: 320px; border-radius: 15px; border: 4px solid var(--holy-green); object-fit: cover; }
+        
+        .result-card { display: none; margin-top: 30px; padding: 25px; border-left: 10px solid var(--gold); background: #fffcf0; border-radius: 15px; }
+        .action-btn { background: var(--blood); color: white; padding: 15px 30px; border: none; border-radius: 50px; cursor: pointer; width: 100%; font-size: 18px; font-weight: bold; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>STGV సంజీవని</h1>
+    <p>అష్టవిధ పరీక్షా యంత్రం (నాలుక, కళ్ళు, చర్మం, మూత్రం, శబ్దం)</p>
+</div>
+
+<div class="container">
+    <h3 style="text-align:center;">పరీక్షా విధానాన్ని ఎంచుకోండి</h3>
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="setMode('tongue', this)">1. నాలుక (Tongue)</button>
+        <button class="mode-btn" onclick="setMode('eyes', this)">2. కళ్ళు (Eyes)</button>
+        <button class="mode-btn" onclick="setMode('urine', this)">3. మూత్రం (Urine Color)</button>
+        <button class="mode-btn" onclick="setMode('skin', this)">4. చర్మం (Skin)</button>
+        <button class="mode-btn" onclick="setMode('voice', this)">5. శబ్దం (Voice Input)</button>
+    </div>
+
+    <div id="camera-box">
+        <video id="video" autoplay playsinline></video>
+        <p id="instruction">మీ నాలుకను కెమెరా మధ్యలో ఉంచండి</p>
+        <button class="action-btn" id="start-btn" onclick="startCamera()">కెమెరా ఆన్ చేయి</button>
+        <button class="action-btn" id="scan-btn" onclick="analyzeNow()" style="display:none;">స్కాన్ చేసి విశ్లేషించు</button>
+    </div>
+
+    <div id="resultArea" class="result-card">
+        <h2 id="resTitle">నిర్ధారణ</h2>
+        <p id="resDesc"></p>
+        <hr>
+        <p><strong>🌿 ఔషధం:</strong> <span id="resRemedy"></span></p>
+        <p><strong>📜 విధి విధానం:</strong> <span id="resProtocol"></span></p>
+        <button class="action-btn" style="background:var(--holy-green)" onclick="speak()">🔊 అమృత వాణి వినిపించు</button>
+    </div>
+</div>
+
+<script>
+    let currentMode = 'tongue';
+    let stream;
+
+    const DATA = {
+        "vata": {
+            "title": "వాత దోష నిర్ధారణ",
+            "desc": "శరీరంలో వాయువు పెరగడం వల్ల ఈ లక్షణాలు కనిపిస్తాయి. ఇది కీళ్ల నొప్పులు, పొడిదనం కలిగిస్తుంది.",
+            "remedy": "నువ్వుల నూనె మర్దన, వేడి పాలు, అశ్వగంధ.",
+            "protocol": "చల్లని గాలికి దూరంగా ఉండాలి. బరువున్న ఆహారం తీసుకోవాలి."
+        },
+        "pitta": {
+            "title": "పిత్త దోష నిర్ధారణ",
+            "desc": "శరీరంలో ఉష్ణం పెరగడం వల్ల కళ్ళు ఎర్రబడటం లేదా చర్మంపై మంటలు వస్తాయి.",
+            "remedy": "నెయ్యి, చందనం, ఉసిరి, కొబ్బరి నీరు.",
+            "protocol": "కారం, పులుపు పూర్తిగా మానేయాలి. ఎండలో తిరగకూడదు."
+        },
+        "kapha": {
+            "title": "కఫ దోష నిర్ధారణ",
+            "desc": "నాలుకపై తెల్లటి పూత, బద్ధకం, కళ్ళలో నీరు కఫ దోష సంకేతాలు.",
+            "remedy": "త్రిఫల చూర్ణం, వేడి నీరు, శొంఠి కషాయం.",
+            "protocol": "పగలు నిద్ర నిషిద్ధం. తేలికపాటి వ్యాయామం చేయాలి."
+        }
+    };
+
+    function setMode(mode, btn) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('instruction').innerText = `మీ ${btn.innerText.split('.')[1]} కెమెరా మధ్యలో ఉంచండి`;
+    }
+
+    async function startCamera() {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        document.getElementById('video').srcObject = stream;
+        document.getElementById('start-btn').style.display = 'none';
+        document.getElementById('scan-btn').style.display = 'block';
+    }
+
+    function analyzeNow() {
+        const video = document.getElementById('video');
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+
+        const pixel = ctx.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
+        const [r, g, b] = pixel;
+
+        let result = DATA.vata; // Default
+
+        // మల్టీ-మోడ్ లాజిక్
+        if (currentMode === 'eyes' || currentMode === 'skin' || currentMode === 'urine') {
+            if (r > 160 && g < 120) result = DATA.pitta; // ఎరుపు/పసుపు రంగు ఉంటే
+            else if (r > 180 && g > 180) result = DATA.kapha; // తెలుపు/నురుగు ఉంటే
+        } else if (currentMode === 'tongue') {
+            if (r > 190 && g > 190) result = DATA.kapha; // తెల్లటి నాలుక
+            else if (r < 140) result = DATA.vata; // నలుపు/ముదురు నాలుక
+        }
+
+        showResult(result);
+    }
+
+    function showResult(res) {
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('resTitle').innerText = res.title;
+        document.getElementById('resDesc').innerText = res.desc;
+        document.getElementById('resRemedy').innerText = res.remedy;
+        document.getElementById('resProtocol').innerText = res.protocol;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function speak() {
+        const text = document.getElementById('resultArea').innerText;
+        const s = new SpeechSynthesisUtterance(text);
+        s.lang = 'te-IN';
+        window.speechSynthesis.speak(s);
+    }
+</script>
+</body>
+</html>
